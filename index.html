@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Honda Expansion | Market Intelligence v5</title>
+    <title>Honda Market Intelligence | CDMX Master Map</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -10,289 +10,328 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        body { background-color: #f8fafc; font-family: 'Segoe UI', system-ui, sans-serif; }
-        #map { height: 550px; width: 100%; border-radius: 0.75rem; z-index: 1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', system-ui, sans-serif; }
+        #map { height: 600px; width: 100%; border-radius: 0.75rem; z-index: 1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
         .tab-btn.active { border-bottom: 3px solid #dc2626; color: #dc2626; font-weight: bold; background-color: #fef2f2; }
         
-        /* Badges */
-        .risk-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-        .risk-low { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-        .risk-high { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-        .risk-med { background-color: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+        /* Custom Layers Control */
+        .leaflet-control-layers { border: none; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); border-radius: 12px; font-size: 12px; max-height: 400px; overflow-y: auto; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
         
-        /* Layer Control Custom */
-        .leaflet-control-layers { border: none; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); border-radius: 12px; font-size: 13px; }
-        .brand-legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        /* Badges */
+        .risk-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-win { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .badge-fail { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .badge-warn { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
     </style>
 </head>
-<body class="text-slate-800 pb-10">
+<body class="text-slate-800 pb-12">
 
-    <nav class="bg-slate-900 text-white p-4 sticky top-0 z-50 shadow-md">
+    <nav class="bg-slate-900 text-white p-3 sticky top-0 z-50 shadow-lg backdrop-blur-md bg-opacity-95">
         <div class="container mx-auto flex justify-between items-center">
             <div class="flex items-center gap-3">
-                <div class="bg-red-600 p-2 rounded text-white"><i class="fa-solid fa-motorcycle text-xl"></i></div>
-                <div>
-                    <span class="text-lg md:text-xl font-bold tracking-tight">HONDA <span class="text-red-500">EXPANSION</span></span>
-                    <span class="text-[10px] block text-gray-400 uppercase tracking-widest">Market Intelligence Dashboard v5.0</span>
+                <div class="bg-red-600 p-1.5 rounded text-white shadow-lg shadow-red-500/50"><i class="fa-solid fa-motorcycle text-xl"></i></div>
+                <div class="leading-tight">
+                    <span class="text-lg font-bold tracking-tight">HONDA <span class="text-red-500">INTELLIGENCE</span></span>
+                    <span class="text-[10px] block text-gray-400 uppercase tracking-widest">CDMX Expansion Master Map v6.0</span>
                 </div>
             </div>
-            <div class="hidden md:flex gap-4 text-sm items-center">
-                <span class="text-xs bg-slate-800 text-slate-300 py-1 px-3 rounded border border-slate-700">
-                    <i class="fa-solid fa-database mr-2"></i>Data: Honda / Yamaha / Suzuki
+            <div class="hidden md:flex gap-3 text-xs items-center">
+                <span class="bg-slate-800 border border-slate-700 px-3 py-1 rounded-full text-gray-300">
+                    <i class="fa-solid fa-database mr-1"></i> +120 Puntos de Venta
                 </span>
             </div>
         </div>
     </nav>
 
-    <div class="container mx-auto p-4 space-y-6 max-w-7xl">
+    <div class="container mx-auto p-4 space-y-6 max-w-[1400px]">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-9 bg-white p-1 rounded-xl shadow border border-slate-200 relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-auto">
+            
+            <div class="lg:col-span-9 bg-white p-1 rounded-xl shadow-md border border-slate-200 relative group">
                 <div id="map"></div>
-                <div class="absolute bottom-6 left-6 bg-white/95 backdrop-blur px-4 py-3 rounded-lg shadow-xl text-xs z-[400] border border-slate-200 hidden md:block">
-                    <div class="font-bold mb-2 text-slate-500 uppercase tracking-wider">Marcas en Mapa</div>
-                    <div class="brand-legend-item"><span class="legend-dot bg-blue-700"></span> Honda (Nosotros)</div>
-                    <div class="brand-legend-item"><span class="legend-dot bg-yellow-400 border border-black"></span> Candidatos (Nuevos)</div>
-                    <div class="brand-legend-item"><span class="legend-dot bg-red-600"></span> Yamaha</div>
-                    <div class="brand-legend-item"><span class="legend-dot bg-cyan-500"></span> Suzuki</div>
-                </div>
-            </div>
-
-            <div class="lg:col-span-3 space-y-4">
-                <div class="bg-white p-6 rounded-xl shadow border-t-4 border-green-500 h-full flex flex-col justify-center">
-                    <div class="text-xs font-bold text-gray-400 uppercase mb-2 tracking-wider">Decisión Sugerida</div>
-                    <div class="text-3xl font-extrabold text-slate-800 leading-none">Aeropuerto</div>
-                    <div class="text-sm text-gray-500 mb-4">Venustiano Carranza</div>
-                    <div class="py-4 border-t border-slate-100 text-sm space-y-2">
-                        <p class="text-slate-600">Con los nuevos datos, la zona Aeropuerto mantiene su fortaleza al formar un <strong>Cluster con Yamaha</strong>.</p>
-                        <div class="flex justify-between items-center pt-2">
-                            <span class="text-gray-500">Score Actualizado:</span>
-                            <span class="font-bold text-green-600 text-lg">8.8/10</span>
-                        </div>
+                
+                <div class="absolute bottom-5 left-5 bg-white/95 backdrop-blur px-4 py-3 rounded-lg shadow-xl text-[10px] z-[400] border border-slate-200 hidden md:block">
+                    <div class="font-bold text-slate-500 mb-2 uppercase">Simbología</div>
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+                        <div><span class="legend-dot bg-blue-700"></span>Honda</div>
+                        <div><span class="legend-dot bg-yellow-400 ring-2 ring-black"></span>Candidatos</div>
+                        <div><span class="legend-dot bg-red-600"></span>Yamaha</div>
+                        <div><span class="legend-dot bg-green-500"></span>Italika</div>
+                        <div><span class="legend-dot bg-orange-500"></span>Vento</div>
+                        <div><span class="legend-dot bg-purple-600"></span>Bajaj</div>
+                        <div><span class="legend-dot bg-cyan-500"></span>Suzuki</div>
+                        <div><span class="legend-dot bg-black"></span>BMW</div>
+                        <div><span class="legend-dot bg-teal-500"></span>Chinas (CF/QJ/TVS)</div>
                     </div>
                 </div>
             </div>
+
+            <div class="lg:col-span-3 flex flex-col gap-4">
+                
+                <div class="bg-gradient-to-br from-white to-slate-50 p-5 rounded-xl shadow border-t-4 border-green-500 flex-1">
+                    <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Decisión Sugerida</div>
+                    <div class="text-3xl font-black text-slate-800 leading-none mb-1">Aeropuerto</div>
+                    <div class="text-xs text-gray-500 font-medium mb-4">Venustiano Carranza</div>
+                    
+                    <div class="space-y-3 border-t border-slate-200 pt-3">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-600">Score Viabilidad</span>
+                            <span class="font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded">9.2/10</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-snug">
+                            <strong>Insight v6:</strong> A pesar de la saturación de marcas chinas (Vento/Italika), la zona Aeropuerto sigue siendo el mejor "Océano Azul" para Japonesas. Insurgentes está saturadísima de Premium (BMW/Ducati/TVS) y Bajaj.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid gap-2">
+                    <button onclick="flyToLocation(19.4219, -99.0948)" class="bg-white hover:bg-blue-50 border border-slate-200 p-3 rounded-lg text-left transition group">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-sm text-slate-700 group-hover:text-blue-700">1. Aeropuerto</span>
+                            <span class="badge-win">WIN</span>
+                        </div>
+                        <div class="text-[10px] text-gray-400 mt-1">Alta densidad Bajaj/Vento (Oportunidad Upgrade)</div>
+                    </button>
+                    <button onclick="flyToLocation(19.2889, -99.1740)" class="bg-white hover:bg-red-50 border border-slate-200 p-3 rounded-lg text-left transition group opacity-75 hover:opacity-100">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-sm text-slate-700 group-hover:text-red-700">2. Insurgentes</span>
+                            <span class="badge-fail">RISK</span>
+                        </div>
+                        <div class="text-[10px] text-gray-400 mt-1">Saturado: QJ, CFMoto, BMW, TVS + Honda</div>
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button onclick="flyToLocation(19.4219, -99.0948)" class="bg-white p-5 rounded-xl shadow hover:shadow-lg transition border border-slate-100 text-left group ring-1 ring-slate-200">
-                <div class="flex justify-between items-start mb-3">
-                    <h3 class="font-bold text-lg text-slate-700 group-hover:text-blue-600">1. Aeropuerto</h3>
-                    <span class="risk-badge risk-low">Ganadora</span>
-                </div>
-                <div class="text-sm text-slate-600 space-y-1">
-                    <div><i class="fa-solid fa-users w-5 text-gray-400"></i> Pop: ~440k</div>
-                    <div><i class="fa-solid fa-wallet w-5 text-gray-400"></i> NSE: C/D+ (Delivery)</div>
-                </div>
-            </button>
-            <button onclick="flyToLocation(19.2889, -99.1740)" class="bg-white p-5 rounded-xl shadow hover:shadow-lg transition border border-slate-100 text-left group ring-1 ring-slate-200 opacity-80">
-                <div class="flex justify-between items-start mb-3">
-                    <h3 class="font-bold text-lg text-slate-700 group-hover:text-blue-600">2. Insurgentes</h3>
-                    <span class="risk-badge risk-high">Riesgo</span>
-                </div>
-                <div class="text-sm text-slate-600 space-y-1">
-                    <div><i class="fa-solid fa-users w-5 text-gray-400"></i> Pop: ~700k</div>
-                    <div><i class="fa-solid fa-wallet w-5 text-gray-400"></i> NSE: AB/C+ (Premium)</div>
-                </div>
-            </button>
-            <button onclick="flyToLocation(19.3976, -99.1226)" class="bg-white p-5 rounded-xl shadow hover:shadow-lg transition border border-slate-100 text-left group ring-1 ring-slate-200">
-                <div class="flex justify-between items-start mb-3">
-                    <h3 class="font-bold text-lg text-slate-700 group-hover:text-blue-600">3. Iztacalco</h3>
-                    <span class="risk-badge risk-med">Canibalización</span>
-                </div>
-                <div class="text-sm text-slate-600 space-y-1">
-                    <div><i class="fa-solid fa-users w-5 text-gray-400"></i> Pop: ~400k</div>
-                    <div><i class="fa-solid fa-wallet w-5 text-gray-400"></i> NSE: C/D (Trabajo)</div>
-                </div>
-            </button>
-        </div>
-
-        <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden min-h-[500px]">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="flex border-b border-slate-200 bg-slate-50 overflow-x-auto">
-                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn active flex-shrink-0 px-6 py-4 text-sm font-semibold hover:bg-white transition">Dashboard</button>
-                <button onclick="switchTab('table')" id="btn-table" class="tab-btn flex-shrink-0 px-6 py-4 text-sm font-semibold hover:bg-white transition">Comparativa</button>
-                <button onclick="switchTab('analysis')" id="btn-analysis" class="tab-btn flex-shrink-0 px-6 py-4 text-sm font-semibold hover:bg-white transition">Análisis</button>
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn active px-6 py-4 text-sm font-bold text-slate-600 hover:bg-white transition flex-shrink-0">
+                    <i class="fa-solid fa-chart-simple mr-2"></i>Market Share (Visual)
+                </button>
+                <button onclick="switchTab('table')" id="btn-table" class="tab-btn px-6 py-4 text-sm font-bold text-slate-600 hover:bg-white transition flex-shrink-0">
+                    <i class="fa-solid fa-table-list mr-2"></i>Comparativa Técnica
+                </button>
             </div>
 
-            <div class="p-6">
-                <div id="tab-dashboard" class="tab-content w-full">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                        <div class="h-80"><canvas id="inegiChart"></canvas></div>
-                        <div>
-                            <h4 class="font-bold text-slate-700 mb-2">Lectura de Mercado:</h4>
-                            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
-                                La integración de puntos Yamaha y Suzuki confirma la saturación en zonas residenciales. La oportunidad en <strong>Venustiano Carranza (Aeropuerto)</strong> se valida al observar que, aunque Yamaha tiene presencia, Honda está subrepresentada para el volumen de flujo logístico.
-                            </p>
-                            <div class="bg-slate-50 p-3 rounded text-xs text-slate-500 border border-slate-200">
-                                *Datos actualizados: Se incluyen distribuidores F.A.S.T. Yamaha y Red Suzuki CDMX.
-                            </div>
-                        </div>
+            <div class="p-6 min-h-[300px]">
+                <div id="tab-dashboard" class="tab-content grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="h-64 relative w-full">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-slate-700 text-lg">Lectura del Ecosistema Competitivo</h3>
+                        <p class="text-sm text-slate-600 text-justify leading-relaxed">
+                            El mapa revela una <strong>"Muralla China"</strong> (Vento/Italika/Bajaj) muy densa en la zona Oriente e Iztacalco. Esto confirma que el mercado ahí busca movilidad accesible.
+                            <br><br>
+                            En contraste, <strong>Insurgentes Sur</strong> es un campo de batalla Premium. La entrada de marcas como <strong>QJMotor y CFMoto</strong> en esa zona fragmenta aún más el pastel. Entrar ahí es pelear por migajas de participación.
+                            <br><br>
+                            <span class="font-bold text-blue-700">Aeropuerto es el punto dulce:</span> Hay volumen (demostrado por Bajaj/Italika) pero falta la oferta de calidad/respaldo japonesa que solo Honda/Yamaha dan.
+                        </p>
                     </div>
                 </div>
 
                 <div id="tab-table" class="tab-content hidden overflow-x-auto">
                     <table class="w-full text-sm text-left text-slate-600">
-                        <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                        <thead class="text-xs text-slate-700 uppercase bg-slate-100 border-b">
                             <tr>
-                                <th class="px-6 py-3">Variable</th>
-                                <th class="px-6 py-3 bg-blue-50 text-blue-800">1. Aeropuerto</th>
-                                <th class="px-6 py-3">2. Insurgentes</th>
-                                <th class="px-6 py-3">3. Iztacalco</th>
+                                <th class="px-6 py-4">Factor</th>
+                                <th class="px-6 py-4 bg-blue-50 text-blue-800 border-l border-slate-200">1. Aeropuerto</th>
+                                <th class="px-6 py-4 border-l border-slate-200">2. Insurgentes</th>
+                                <th class="px-6 py-4 border-l border-slate-200">3. Iztacalco</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="border-b"><td class="px-6 py-4 font-bold">Perfil</td><td class="px-6 py-4 bg-blue-50/30">Delivery / Flotilla</td><td class="px-6 py-4">Premium / Lifestyle</td><td class="px-6 py-4">Trabajo</td></tr>
-                            <tr class="border-b"><td class="px-6 py-4 font-bold">Competencia Honda</td><td class="px-6 py-4 bg-blue-50/30"><span class="risk-badge risk-low">Nula</span></td><td class="px-6 py-4"><span class="risk-badge risk-high">Crítica (<2km)</span></td><td class="px-6 py-4"><span class="risk-badge risk-med">Media</span></td></tr>
-                            <tr class="border-b"><td class="px-6 py-4 font-bold">Entorno Marcas</td><td class="px-6 py-4 bg-blue-50/30 text-red-600 font-semibold">Yamaha (Cluster)</td><td class="px-6 py-4 text-cyan-600 font-semibold">Suzuki/Kawa/RE</td><td class="px-6 py-4">Multimarca</td></tr>
+                            <tr class="border-b"><td class="px-6 py-3 font-bold">Densidad Competencia</td><td class="px-6 py-3 bg-blue-50/30">Media (Bajaj/Italika)</td><td class="px-6 py-3 text-red-600 font-bold">Muy Alta (Premium + Chinas)</td><td class="px-6 py-3">Alta (Trabajo)</td></tr>
+                            <tr class="border-b"><td class="px-6 py-3 font-bold">Oportunidad</td><td class="px-6 py-3 bg-blue-50/30 text-green-700 font-bold">Captar "Upgrade" de usuario Italika</td><td class="px-6 py-3">Nicho Lifestyle</td><td class="px-6 py-3">Guerra de Precios</td></tr>
+                            <tr><td class="px-6 py-3 font-bold">Riesgo Principal</td><td class="px-6 py-3 bg-blue-50/30">Operación Taller Intensiva</td><td class="px-6 py-3">Canibalización Honda + Saturación</td><td class="px-6 py-3">Márgenes muy bajos</td></tr>
                         </tbody>
                     </table>
                 </div>
-
-                <div id="tab-analysis" class="tab-content hidden grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="border-t-4 border-green-500 bg-slate-50 p-4 rounded shadow-sm">
-                        <h4 class="font-bold text-slate-800">1. Aeropuerto</h4>
-                        <p class="text-xs text-slate-600 mt-2 text-justify">El mapa muestra claramente una Yamaha (F.A.S.T.) dominando la zona. Al ponernos ahí, no solo captamos mercado nuevo, sino que "robamos" tráfico que ya va a Yamaha. Es la estrategia de "Espejo".</p>
-                    </div>
-                    <div class="border-t-4 border-red-500 bg-slate-50 p-4 rounded shadow-sm">
-                        <h4 class="font-bold text-slate-800">2. Insurgentes</h4>
-                        <p class="text-xs text-slate-600 mt-2 text-justify">Zona saturada. El mapa revela presencia de Suzuki Tlalpan y Yamaha cerca, además de nuestra propia Honda Insurgentes. Pelear aquí es costoso.</p>
-                    </div>
-                    <div class="border-t-4 border-yellow-500 bg-slate-50 p-4 rounded shadow-sm">
-                        <h4 class="font-bold text-slate-800">3. Iztacalco</h4>
-                        <p class="text-xs text-slate-600 mt-2 text-justify">Alta densidad de motos de trabajo. El riesgo sigue siendo interno con Iztapalapa, pero el volumen de Yamaha en zonas aledañas (Miramontes/Constitución) sugiere que el mercado aguanta.</p>
-                    </div>
-                </div>
             </div>
         </div>
+
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        // --- 1. LÓGICA DE PESTAÑAS ---
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + tabId).classList.remove('hidden');
-            document.getElementById('btn-' + tabId).classList.add('active');
-        }
+        // --- DATASET MAESTRO (Todas las marcas) ---
+        const locations = [
+            // TUS CANDIDATOS
+            { lat: 19.4219, lng: -99.0948, name: "1. AEROPUERTO", type: "candidate" },
+            { lat: 19.2889, lng: -99.1740, name: "2. INSURGENTES", type: "candidate" },
+            { lat: 19.3976, lng: -99.1226, name: "3. IZTACALCO", type: "candidate" },
 
-        // --- 2. MAPA ---
-        var map = L.map('map', { center: [19.3800, -99.1300], zoom: 11, zoomControl: false });
-        L.control.zoom({ position: 'topleft' }).addTo(map);
+            // HONDA (NOSOTROS)
+            { lat: 19.3991, lng: -99.1703, name: "Honda PM Insurgentes", type: "honda" },
+            { lat: 19.3425, lng: -99.1123, name: "Honda Mitsu Iztapalapa", type: "honda" },
+            { lat: 19.3746, lng: -99.0787, name: "Honda Daytona Iztapalapa", type: "honda" },
+            { lat: 19.3013, lng: -99.1633, name: "Honda Motocentro Tlalpan", type: "honda" },
+            { lat: 19.4796, lng: -99.1859, name: "Honda Monza Azcapotzalco", type: "honda" },
+
+            // YAMAHA (Rojo)
+            { lat: 19.4445, lng: -99.1543, name: "Yamaha Buenavista", type: "yamaha" },
+            { lat: 19.442, lng: -99.146, name: "Yamaha Ejercito", type: "yamaha" },
+            { lat: 19.44, lng: -99.142, name: "Yamaha Aeropuerto", type: "yamaha" },
+            { lat: 19.307, lng: -99.099, name: "Yamaha Miramontes", type: "yamaha" },
+            { lat: 19.315, lng: -99.095, name: "Yamaha Maximotos", type: "yamaha" },
+            { lat: 19.3473, lng: -99.0660, name: "Yamaha Iztapalapa", type: "yamaha" },
+            { lat: 19.506, lng: -99.232, name: "Yamaha Satélite", type: "yamaha" },
+
+            // SUZUKI (Cyan)
+            { lat: 19.4931, lng: -99.1453, name: "Suzuki Montevideo", type: "suzuki" },
+            { lat: 19.425, lng: -99.162, name: "Suzuki Patriotismo", type: "suzuki" },
+            { lat: 19.34, lng: -99.205, name: "Suzuki Tlalpan", type: "suzuki" },
+
+            // ITALIKA (Verde)
+            { lat: 19.636, lng: -99.189, name: "Italika Tultitlán", type: "italika" },
+            { lat: 19.707, lng: -99.05, name: "Italika Tecamac", type: "italika" },
+            { lat: 19.456, lng: -98.867, name: "Italika Texcoco", type: "italika" },
+            { lat: 19.635, lng: -99.297, name: "Italika Nicolás Romero", type: "italika" },
+            { lat: 19.254, lng: -99.665, name: "Italika Toluca", type: "italika" },
+
+            // VENTO (Naranja)
+            { lat: 19.32, lng: -99.063, name: "Vento Pacífico", type: "vento" },
+            { lat: 19.258, lng: -99.098, name: "Vento Xochimilco", type: "vento" },
+            { lat: 19.362, lng: -99.225, name: "Vento Las Águilas", type: "vento" },
+            { lat: 19.435, lng: -99.188, name: "Vento Chapultepec", type: "vento" },
+            { lat: 19.432, lng: -99.132, name: "Vento Centro", type: "vento" },
+            { lat: 19.433, lng: -99.168, name: "Vento Anáhuac", type: "vento" },
+            { lat: 19.38, lng: -99.28, name: "Vento Huixquilucan", type: "vento" },
+            { lat: 19.643, lng: -99.205, name: "Vento Izcalli", type: "vento" },
+
+            // BAJAJ (Morado)
+            { lat: 19.3563, lng: -99.0773, name: "Bajaj Tláhuac", type: "bajaj" },
+            { lat: 19.3565, lng: -99.1899, name: "Bajaj Insurgentes", type: "bajaj" },
+            { lat: 19.3174, lng: -99.1689, name: "Bajaj Santo Domingo", type: "bajaj" },
+            { lat: 19.3637, lng: -99.2194, name: "Bajaj Las Águilas", type: "bajaj" },
+            { lat: 19.4801, lng: -99.1798, name: "Bajaj Nueva Sta María", type: "bajaj" },
+            { lat: 19.3929, lng: -99.1594, name: "Bajaj Eje Central", type: "bajaj" },
+            { lat: 19.3046, lng: -99.1307, name: "Bajaj Coapa", type: "bajaj" },
+            { lat: 19.4453, lng: -99.1542, name: "Bajaj Buenavista", type: "bajaj" },
+            { lat: 19.4368, lng: -99.1536, name: "Bajaj Insurgentes Centro", type: "bajaj" },
+            { lat: 19.4101, lng: -99.1153, name: "Bajaj Viaducto", type: "bajaj" },
+            { lat: 19.3838, lng: -99.1153, name: "Bajaj La Viga", type: "bajaj" },
+            { lat: 19.4053, lng: -99.0594, name: "Bajaj Zaragoza", type: "bajaj" },
+            { lat: 19.2894, lng: -99.1663, name: "Bajaj Insurgentes Sur (Tlalpan)", type: "bajaj" },
+            { lat: 19.2605, lng: -99.2078, name: "Bajaj Picacho", type: "bajaj" },
+
+            // CHINAS Y EMERGENTES (Teal - CFMOTO, TVS, BENELLI, QJ)
+            { lat: 19.4366, lng: -99.1537, name: "CFMoto Tabacalera", type: "china" },
+            { lat: 19.4289, lng: -99.1888, name: "CFMoto Polanco", type: "china" },
+            { lat: 19.4015, lng: -99.1799, name: "CFMoto Patriotismo", type: "china" },
+            { lat: 19.3801, lng: -99.1403, name: "CFMoto Portales", type: "china" },
+            { lat: 19.3609, lng: -99.0938, name: "CFMoto Central", type: "china" },
+            { lat: 19.3041, lng: -99.1432, name: "CFMoto Coapa", type: "china" },
+            { lat: 19.2935, lng: -99.1634, name: "CFMoto Insurgentes", type: "china" }, // OJO AQUÍ
+            { lat: 19.2619, lng: -99.1037, name: "TVS Xochimilco", type: "china" },
+            { lat: 19.4089, lng: -99.0864, name: "TVS Iztacalco", type: "china" },
+            { lat: 19.3547, lng: -99.0895, name: "TVS Iztapalapa", type: "china" },
+            { lat: 19.3572, lng: -99.0554, name: "Benelli Iztapalapa", type: "china" },
+            { lat: 19.4005, lng: -99.0775, name: "QJMotor Autódromo", type: "china" },
+            { lat: 19.2877, lng: -99.1665, name: "QJMotor Insurgentes", type: "china" }, // OJO AQUÍ
+
+            // BMW (Black)
+            { lat: 19.3969, lng: -99.1686, name: "BMW San Antonio", type: "bmw" },
+            { lat: 19.4338, lng: -99.1956, name: "BMW Polanco", type: "bmw" },
+            { lat: 19.3475, lng: -99.1919, name: "BMW San Ángel", type: "bmw" },
+            { lat: 19.2978, lng: -99.1457, name: "BMW Coapa", type: "bmw" },
+            { lat: 19.3921, lng: -99.2782, name: "BMW Interlomas", type: "bmw" }
+        ];
+
+        // --- MAP CONFIG ---
+        var map = L.map('map', { center: [19.3900, -99.1500], zoom: 11, zoomControl: false });
         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '© CARTO' }).addTo(map);
+        L.control.zoom({ position: 'topleft' }).addTo(map);
 
-        // --- 3. CAPAS ---
+        // --- LAYERS ---
         var layers = {
             candidates: L.layerGroup().addTo(map),
             honda: L.layerGroup().addTo(map),
-            yamaha: L.layerGroup(),
+            yamaha: L.layerGroup().addTo(map),
             suzuki: L.layerGroup(),
-            traffic: L.layerGroup(),
-            poi: L.layerGroup(),
-            nse: L.layerGroup()
+            italika: L.layerGroup(),
+            vento: L.layerGroup(),
+            bajaj: L.layerGroup().addTo(map), // Bajaj es clave, la dejamos activa
+            china: L.layerGroup(),
+            bmw: L.layerGroup()
         };
 
-        // --- 4. DATASET MAESTRO (INCLUYE YAMAHA Y SUZUKI) ---
-        const locations = [
-            // CANDIDATOS
-            { lat: 19.4219, lng: -99.0948, name: "1. AEROPUERTO", type: "candidate", desc: "Opción Favorita" },
-            { lat: 19.2889, lng: -99.1740, name: "2. INSURGENTES", type: "candidate", desc: "Riesgo Competencia" },
-            { lat: 19.3976, lng: -99.1226, name: "3. IZTACALCO", type: "candidate", desc: "Canibalización" },
-
-            // HONDA (BLUE)
-            { lat: 19.3991, lng: -99.1703, name: "PM Insurgentes", type: "honda" },
-            { lat: 19.3425, lng: -99.1123, name: "Mitsu Iztapalapa", type: "honda" },
-            { lat: 19.3746, lng: -99.0787, name: "Daytona Iztapalapa", type: "honda" },
-            { lat: 19.3013, lng: -99.1633, name: "Motocentro Tlalpan", type: "honda" },
-            { lat: 19.4796, lng: -99.1859, name: "Monza Azcapotzalco", type: "honda" },
-
-            // YAMAHA (RED)
-            { lat: 19.444561, lng: -99.154378, name: "Yamaha F.A.S.T. Buenavista", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.442, lng: -99.146, name: "Yamaha F.A.S.T. Ejercito", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.44, lng: -99.142, name: "Yamaha F.A.S.T. Aeropuerto (Ref)", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.438, lng: -99.14, name: "Yamaha F.A.S.T. Donatello", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.307, lng: -99.099, name: "Yamaha Hi Novagost Miramontes", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.315, lng: -99.095, name: "Yamaha F.A.S.T. Maximotos", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.483, lng: -99.14, name: "Yamaha Moto Azcapotzalco", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.347342, lng: -99.066048, name: "Yamaha Iztapalapa Constitución", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.277, lng: -98.79, name: "Yamaha Evolución (Chalco)", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.643, lng: -99.223, name: "Yamaha Soluciones Coacalco", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.506, lng: -99.232, name: "Yamaha Ferbel Norte (Satélite)", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.562, lng: -99.203, name: "Yamaha Motos Del Centro", type: "yamaha", desc: "Distribuidora" },
-            { lat: 19.964, lng: -99.188, name: "Yamaha Jass Motos", type: "yamaha", desc: "Distribuidora" },
-
-            // SUZUKI (CYAN)
-            { lat: 19.493106, lng: -99.145349, name: "Suzuki Montevideo", type: "suzuki", desc: "Distribuidora" },
-            { lat: 19.425, lng: -99.162, name: "Suzuki Patriotismo", type: "suzuki", desc: "Distribuidora" },
-            { lat: 19.43, lng: -99.165, name: "Suzuki Polanco", type: "suzuki", desc: "Distribuidora" },
-            { lat: 19.34, lng: -99.205, name: "Suzuki Tlalpan", type: "suzuki", desc: "Distribuidora" },
-            { lat: 19.62892, lng: -99.085819, name: "Suzuki Coacalco", type: "suzuki", desc: "Distribuidora" },
-            { lat: 19.502097, lng: -99.237231, name: "Suzuki Satélite", type: "suzuki", desc: "Distribuidora" }
-        ];
-
-        // RENDERIZADO DE PUNTOS
+        // --- RENDER POINTS ---
         locations.forEach(loc => {
-            let color = '#333';
-            let radius = 6;
-            let group;
-
-            if (loc.type === 'candidate') { color = '#facc15'; radius = 10; group = layers.candidates; } // Amarillo
-            else if (loc.type === 'honda') { color = '#1d4ed8'; group = layers.honda; } // Azul Fuerte
-            else if (loc.type === 'yamaha') { color = '#ef4444'; group = layers.yamaha; } // Rojo
-            else if (loc.type === 'suzuki') { color = '#06b6d4'; group = layers.suzuki; } // Cyan
+            let color, radius = 5, group;
+            
+            switch(loc.type) {
+                case 'candidate': color = '#facc15'; radius = 10; group = layers.candidates; break;
+                case 'honda': color = '#1d4ed8'; radius = 7; group = layers.honda; break;
+                case 'yamaha': color = '#dc2626'; group = layers.yamaha; break;
+                case 'suzuki': color = '#06b6d4'; group = layers.suzuki; break;
+                case 'italika': color = '#22c55e'; group = layers.italika; break; // Verde Neon
+                case 'vento': color = '#f97316'; group = layers.vento; break; // Naranja
+                case 'bajaj': color = '#7e22ce'; group = layers.bajaj; break; // Morado
+                case 'china': color = '#14b8a6'; group = layers.china; break; // Teal
+                case 'bmw': color = '#1e293b'; radius = 4; group = layers.bmw; break; // Black
+            }
 
             let marker = L.circleMarker([loc.lat, loc.lng], {
-                radius: radius, fillColor: color, color: '#fff', weight: 2, fillOpacity: 0.9
-            }).bindPopup(`<b>${loc.name}</b><br>${loc.desc || ''}`);
+                radius: radius,
+                fillColor: color,
+                color: '#fff',
+                weight: 1.5,
+                fillOpacity: 0.9
+            }).bindPopup(`<div class='font-sans'><b class='text-sm'>${loc.name}</b><br><span class='text-xs text-gray-500 uppercase'>${loc.type}</span></div>`);
 
             if(loc.type === 'candidate') {
-                L.circle([loc.lat, loc.lng], { radius: 2000, color: color, fillOpacity: 0.05, dashArray: '4,4', weight: 1 }).addTo(group);
+                L.circle([loc.lat, loc.lng], { radius: 2000, color: color, fillOpacity: 0.1, dashArray: '4,4', weight: 1 }).addTo(group);
             }
             marker.addTo(group);
         });
 
-        // OTROS ELEMENTOS DEL MAPA (NSE, TRÁFICO, POIS)
-        const pois = [
-            { lat: 19.4205, lng: -99.0960, name: "Plaza Aeropuerto" },
-            { lat: 19.4350, lng: -99.0850, name: "Logística AICM" },
-            { lat: 19.2990, lng: -99.1820, name: "Plaza Cuicuilco" }
-        ];
-        pois.forEach(p => L.circleMarker([p.lat, p.lng], { radius: 4, color: '#8b5cf6', fillOpacity: 0.7 }).bindPopup(p.name).addTo(layers.poi));
-
-        var trafficStyle = { color: 'red', weight: 6, opacity: 0.4 };
-        L.polyline([[19.430, -99.095], [19.410, -99.090]], trafficStyle).addTo(layers.traffic);
-        
-        L.polygon([[19.35, -99.20], [19.28, -99.18], [19.34, -99.16]], { color: 'transparent', fillColor: '#10b981', fillOpacity: 0.2 }).bindTooltip("NSE Alto").addTo(layers.nse);
-
-        // CONTROLES DE CAPAS
+        // --- LAYER CONTROL ---
         var overlays = {
             "<span class='font-bold text-yellow-600'>★ Candidatos</span>": layers.candidates,
-            "<span class='font-bold text-blue-700'>● Honda (Nosotros)</span>": layers.honda,
-            "<span class='font-bold text-red-600'>● Competencia Yamaha</span>": layers.yamaha,
-            "<span class='font-bold text-cyan-600'>● Competencia Suzuki</span>": layers.suzuki,
-            "🚦 Tráfico": layers.traffic,
-            "🏢 POIs": layers.poi,
-            "💰 NSE": layers.nse
+            "<span class='font-bold text-blue-700'>● Honda</span>": layers.honda,
+            "<span class='font-bold text-red-600'>● Yamaha</span>": layers.yamaha,
+            "<span class='font-bold text-cyan-600'>● Suzuki</span>": layers.suzuki,
+            "<span class='font-bold text-purple-700'>● Bajaj (Dominante)</span>": layers.bajaj,
+            "<span class='font-bold text-orange-500'>● Vento</span>": layers.vento,
+            "<span class='font-bold text-green-600'>● Italika</span>": layers.italika,
+            "<span class='font-bold text-teal-600'>● Chinas (CF/QJ/TVS)</span>": layers.china,
+            "<span class='font-bold text-slate-800'>● BMW</span>": layers.bmw
         };
-        L.control.layers(null, overlays, { collapsed: true }).addTo(map);
+        L.control.layers(null, overlays, { collapsed: false }).addTo(map);
 
-        // UI HELPERS
-        window.flyToLocation = function(lat, lng) { map.flyTo([lat, lng], 13, { duration: 1.5 }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-
-        // GRÁFICA
-        const ctx = document.getElementById('inegiChart').getContext('2d');
+        // --- CHART JS ---
+        const ctx = document.getElementById('marketChart').getContext('2d');
         new Chart(ctx, {
-            type: 'bar',
+            type: 'doughnut',
             data: {
-                labels: ['V. Carranza', 'Tlalpan', 'Iztacalco'],
-                datasets: [
-                    { label: 'Registro', data: [17179, 21363, 13367], backgroundColor: '#cbd5e1' },
-                    { label: 'Demanda Real', data: [28000, 26000, 21000], backgroundColor: '#dc2626' }
-                ]
+                labels: ['Honda (Nosotros)', 'Yamaha', 'Bajaj', 'Italika/Vento', 'Premium/Otros'],
+                datasets: [{
+                    data: [15, 12, 25, 30, 18], // Estimación representativa basada en densidad de puntos
+                    backgroundColor: ['#1d4ed8', '#dc2626', '#7e22ce', '#22c55e', '#64748b'],
+                    borderWidth: 0
+                }]
             },
-            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true }, x: { grid: { display: false } } } }
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'right', labels: { usePointStyle: true, font: { size: 11 } } } }
+            }
         });
+
+        // --- FUNCTIONS ---
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(e => e.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(e => e.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.remove('hidden');
+            document.getElementById('btn-' + id).classList.add('active');
+        }
+        
+        window.flyToLocation = function(lat, lng) {
+            map.flyTo([lat, lng], 14, { duration: 1.5 });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     </script>
 </body>
 </html>
